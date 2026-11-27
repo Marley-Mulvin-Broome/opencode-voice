@@ -260,6 +260,35 @@ Add any other Piper voice without editing the source with `ttsVoices`:
 Playback uses raw PCM on stdin. `play` (sox) is preferred, then `aplay`
 (alsa-utils), then `ffplay` (ffmpeg). Set `player` to choose one explicitly.
 
+#### Nicer voices with edge-tts
+
+Piper is fully local, but its Japanese voice is only medium quality. For
+noticeably more natural voices, set `ttsBackend` to `edge` and install
+[edge-tts](https://github.com/rany2/edge-tts):
+
+```bash
+uv tool install edge-tts
+```
+
+edge-tts uses Microsoft Edge's free online neural voices. Text is sent to
+Microsoft; Piper stays offline. The defaults are `en-US-AriaNeural` and
+`ja-JP-NanamiNeural`, selected automatically from the response language:
+
+```json
+{
+  "ttsBackend": "edge",
+  "edgeVoices": {
+    "en": "en-US-AriaNeural",
+    "ja": "ja-JP-NanamiNeural"
+  },
+  "streamPlayer": "ffplay"
+}
+```
+
+`/tts-voice` switches between auto, English, and Japanese edge voices at
+runtime. Playback streams MP3 from stdin through `ffplay` or `mpv`; set
+`streamPlayer` to choose one. Piper remains the default backend.
+
 ### LLM endpoint
 
 An OpenAI-compatible LLM endpoint is required for text normalization. For
@@ -315,6 +344,9 @@ For unauthenticated local endpoints (e.g. Ollama):
 - `ttsVoice` _(optional)_ - default TTS voice: `auto` (default), `ryan`, `bryce`, or `ja`. Can be changed at runtime via `/tts-voice`
 - `ttsVoices` _(optional)_ - extra voices keyed by name, each `{ "label": "...", "file": "<model>.onnx" }` resolved under `~/.local/share/piper-voices/`
 - `player` _(optional)_ - raw PCM player: `play` (sox), `aplay` (alsa-utils), or `ffplay` (ffmpeg). Defaults to the first one on `PATH`
+- `ttsBackend` _(optional)_ - `piper` (default, offline) or `edge` (edge-tts, online, better voices)
+- `edgeVoices` _(optional)_ - edge-tts voice names keyed by language, `{ "en": "...", "ja": "..." }`
+- `streamPlayer` _(optional)_ - streaming player for edge-tts: `ffplay` or `mpv`. Defaults to the first one on `PATH`
 
 ### Logging
 

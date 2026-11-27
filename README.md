@@ -227,6 +227,39 @@ curl -L -o ~/.local/share/piper-voices/en_US-ryan-high.onnx.json \
   https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/high/en_US-ryan-high.onnx.json
 ```
 
+#### Multilingual voices
+
+Piper voices are single-language. The built-in chooser includes English
+(`ryan`, `bryce`) and Japanese (`ja`) presets, plus `auto`, which picks the
+Japanese voice when a response contains kana/kanji and English otherwise. Pick
+a voice with `/tts-voice`; `auto` is the default. An explicit selection always
+wins.
+
+The Japanese preset needs the OpenJTalk phonemizer and its voice model:
+
+```bash
+uv tool install piper-tts --with pyopenjtalk
+mkdir -p ~/.local/share/piper-voices
+curl -L -o ~/.local/share/piper-voices/ja_JP-hi_fi_captain-medium.onnx \
+  https://huggingface.co/rhasspy/piper-voices/resolve/main/ja/ja_JP/hi_fi_captain/medium/ja_JP-hi_fi_captain-medium.onnx
+curl -L -o ~/.local/share/piper-voices/ja_JP-hi_fi_captain-medium.onnx.json \
+  https://huggingface.co/rhasspy/piper-voices/resolve/main/ja/ja_JP/hi_fi_captain/medium/ja_JP-hi_fi_captain-medium.onnx.json
+```
+
+Add any other Piper voice without editing the source with `ttsVoices`:
+
+```json
+{
+  "ttsVoice": "auto",
+  "ttsVoices": {
+    "de": { "label": "German", "file": "de_DE-thorsten-medium.onnx" }
+  }
+}
+```
+
+Playback uses raw PCM on stdin. `play` (sox) is preferred, then `aplay`
+(alsa-utils), then `ffplay` (ffmpeg). Set `player` to choose one explicitly.
+
 ### LLM endpoint
 
 An OpenAI-compatible LLM endpoint is required for text normalization. For
@@ -279,6 +312,9 @@ For unauthenticated local endpoints (e.g. Ollama):
 - `tmpDir` _(optional)_ - directory used for the temporary STT recording file (default `/tmp`)
 - `sttLanguage` _(optional)_ - spoken language passed to local `whisper-cli -l` (default `auto`; any whisper.cpp language code, e.g. `en`, `zh`). Can be changed at runtime via `/stt-language`
 - `trimSilence` _(optional)_ - whether to remove leading silence from recordings (default `true`). Set to `false` if your recordings are missing the first word or syllable
+- `ttsVoice` _(optional)_ - default TTS voice: `auto` (default), `ryan`, `bryce`, or `ja`. Can be changed at runtime via `/tts-voice`
+- `ttsVoices` _(optional)_ - extra voices keyed by name, each `{ "label": "...", "file": "<model>.onnx" }` resolved under `~/.local/share/piper-voices/`
+- `player` _(optional)_ - raw PCM player: `play` (sox), `aplay` (alsa-utils), or `ffplay` (ffmpeg). Defaults to the first one on `PATH`
 
 ### Logging
 
